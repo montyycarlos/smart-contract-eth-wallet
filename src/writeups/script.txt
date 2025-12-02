@@ -1,0 +1,3 @@
+printf "<\!DOCTYPE html>\n<html><body><pre>\n" > out.html && \
+cat /Users/vlad/Downloads/GitHub/cs251_proj4/writeups/checkpoint2.txt >> out.html && \
+printf "\n</pre></body></html>" >> out.html

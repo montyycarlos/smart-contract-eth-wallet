@@ -1,0 +1,33 @@
+---- CHECKPOINT 0 ----
+Q: What happens when call transferEth with an amount greater than the contract’s balance?
+A: The low-level call function will return success=false, we raise a failed transfer error and the 
+attempted transaction reverts.
+Q:What happens when the recipient of a transfer does not exist?
+A:Assuming there's enough balance in the wallet, the transfer will go through,
+ a new storage slot will be created for that address, and it will have amount 
+ether associated with it. 
+Q: What happens when the recipient of a transfer is a contract?
+A: If the recipient contract has a receive() function then its receive function executes. This 
+may or may not revert, and will return the status in success. If there's no receive function then
+the recipient's fallback() function executes, with the same success() logic as before. If the 
+recipient has neither fallback or receive implemented then the call fails. Our call() doesn't pass in
+a gas argument so we can ignore additional scenarios related to gas limiting. \
+Q: Why do we use msg.sender and not tx.origin to perform the authorization check?
+A: Any other contract is allowed to call our wallet contract, therefore if a malicious actor gets us to call
+their malicious contract tx.origin will be set to our address & the malicious contract will be able to call
+ our contract with valid authentication. 
+Q: does owner have to be an EOA? if not, how?
+A:No owner does not have to be an EOA, msg.sender can be another contract or an EOA.
+Another contract can call the contract create function by passing in the appropriate ABI. 
+Q: What happens if we lose access to the key that controls owner?
+A: If we lose access to the private key we will not be able to sign transactions and therefore we will
+not be able to send messages from the owner. Hence, we will not be able to transfer funds out of our wallet. 
+We will still be able to receive funds, but they cannot be transfered out. 
+Q: Why do we transfer ether out of the contract with a low level call and not Solidity’s transfer?
+A: The low level call allows us to forward gas to the receiving contract, while transfer only allows us to 
+transfer 2,300 gas which is nottransfer only forwards 2,300 gas, which is often not enough for the receiving contract to run 
+necessary logic in the receive or fallback function. Therefore, transfer can cause previously safe transactions to fail. 
+Q: What happens if we send ERC-20 tokens (e.g. USDC) to our wallet address?
+The ERC20 token's balances value get updated. However, because our contract doesn't define an interface to recieve ERC-20 tokens
+we have no way of moving the received ERC-20 contract.
+----------------------------------------

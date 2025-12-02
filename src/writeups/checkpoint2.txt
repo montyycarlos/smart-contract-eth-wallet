@@ -1,0 +1,7 @@
+Q: How would you implement flexible policies (updatable owners, updatable threshold)? 
+A:: I would create a flexible policy by requiring any functions that can mutate state to require a multisig verification. 
+I would also check that every function that can update state, the threshold  be greater than 0 and less than the current amount of owners. 
+Q: What is the point of emitting events in approve and execute?
+A:When these events are emitted they are stored in the transaction log, which allows them to be more 
+easily indexable off-chain. This would allow anyone to more easily verify whether actions have been approved 
+or executed.  

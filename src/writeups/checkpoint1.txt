@@ -1,0 +1,13 @@
+Q.What would happen if we didn’t handle token quirks properly?
+A: ERC20 functions are supposed to return a boolean. However, many ERC20 tokens, such as USDT are poorly implemented & do not.
+Hence, if we didn't use the safe ERC20 implementation our transaction may fail & revert on these old or buggy implementations. 
+Q: How would we know about ERC-20 tokens owned by the wallet? (e.g. to display in a UI)
+A: If we don't know the address(es) we're interested in then we could search for calls to transfer involving our contract address. 
+If these ERC-20 emit an event we could scan the logs or use a third party service that does this. 
+If we know which ERC-20 tokens we owed & wanted to simply look up the amount we could lookup our address in an ERC-20 tokens balances 
+data structure using the balanceOf function. 
+Q: What about decimals()? does the wallet need to be concerned with these?
+The wallet should be concerned, although it's not a strict technical requirement. We can call transfer or read balanceOf without implementing decimal functionality. 
+However, it is recommended we read from decimals() when the user wants to read their balance or input an amount to improve usability. 
+The documentation notes that contracts must not expect decimal values to be present, but if the value exists our wallet shoud use it. 
+
